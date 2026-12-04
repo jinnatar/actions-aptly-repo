@@ -104,9 +104,11 @@ runs:
         curl --silent --location \
             https://raw.githubusercontent.com/houseabsolute/ubi/master/bootstrap/bootstrap-ubi.sh |
             sh
-    - name: Install XSV
+    - name: Install xan
       shell: bash
-      run: ubi -p BurntSushi/xsv -i "$HOME/bin/"
+      run: ubi -p medialab/xan -i "$HOME/bin/"
+      env:
+        GITHUB_TOKEN: ${{ github.token }}  # ubi uses the GH API and can hit rate limits without auth
     - name: Import GPG signing key
       id: gpg_import
       if: inputs.gpg_private_key != ''
