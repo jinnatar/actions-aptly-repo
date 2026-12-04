@@ -64,7 +64,7 @@ for repoline in "${csv[@]}"; do
 done
 
 # Check column count
-columncount="$(printf -- '%s\n' "${csv[@]}" | xsv slice --no-headers -i 0 | xsv flatten --no-headers | wc -l)"
+columncount="$(printf -- '%s\n' "${csv[@]}" | xan transpose | xan -n count)"
 
 if [[ "$columncount" != 5 ]]; then
 	>&2 echo "Wrong number of columns in repo definitions, forgot to escape arch list quoting?"
@@ -77,11 +77,11 @@ if [[ "$REPO_URL" != "" && "$GENERATE_REPO_LIST" == "true" ]]; then
 	echo "# You probably want to use only one of the examples below!" > "$list_file_target"
 fi
 for repoline in "${csv[@]}"; do
-	distribution=$(echo "$repoline" | xsv select 1)
-	component=$(echo "$repoline" | xsv select 2)
-	archs=$(echo "$repoline" | xsv select 3 | tr -d \")
-	import=$(echo "$repoline" | xsv select 4)
-	debglob=$(echo "$repoline" | xsv select 5)
+	distribution=$(echo "$repoline" | xan select 0)
+	component=$(echo "$repoline" | xan select 1)
+	archs=$(echo "$repoline" | xan select 2 | tr -d \")
+	import=$(echo "$repoline" | xan select 3)
+	debglob=$(echo "$repoline" | xan select 4)
 	slug="${project}-${distribution}-${component}"
 
 	( set -x; aptly repo create \
@@ -131,7 +131,7 @@ for repoline in "${csv[@]}"; do
 done
 
 ## Publish repos per distribution
-distros=($(printf -- '%s\n' "${csv[@]}" | xsv select 1 | sort -u | xargs))
+distros=($(printf -- '%s\n' "${csv[@]}" | xan select 0 | sort -u | xargs))
 >&2 echo "Publishing distros: ${distros[@]}"
 publish_options=(-multi-dist)
 
@@ -142,7 +142,7 @@ if [[ "$GPG_KEY_ID" == "" ]]; then
 fi
 
 for distribution in ${distros[@]}; do
-	comps=($(printf -- '%s\n' "${csv[@]}" | xsv search --select 1 "$distribution" | xsv select 2 | sort -u | xargs))
+	comps=($(printf -- '%s\n' "${csv[@]}" | xan search -n --select 0 "$distribution" | xan select 1 | sort -u | xargs))
 	>&2 echo "Publishing for $distribution the following components: ${comps[@]}"
 	printf -v components '%s,' "${comps[@]}"
 	repos=()
