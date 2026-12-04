@@ -94,9 +94,7 @@ runs:
     - name: Install Aptly
       uses: myci-actions/add-deb-repo@11
       with:
-        # TODO: Swap out ci prefix for release once Aptly 1.6.0 is published:
-        # https://github.com/aptly-dev/aptly/discussions/1345
-        repo: deb http://repo.aptly.info/ci noble main
+        repo: deb http://repo.aptly.info/release noble main
         repo-name: aptly
         keys-asc: http://repo.aptly.info/pubkey.txt
         install: aptly
@@ -106,9 +104,11 @@ runs:
         curl --silent --location \
             https://raw.githubusercontent.com/houseabsolute/ubi/master/bootstrap/bootstrap-ubi.sh |
             sh
-    - name: Install XSV
+    - name: Install xan
       shell: bash
-      run: ubi -p BurntSushi/xsv -i "$HOME/bin/"
+      run: ubi -p medialab/xan -i "$HOME/bin/"
+      env:
+        GITHUB_TOKEN: ${{ github.token }}  # ubi uses the GH API and can hit rate limits without auth
     - name: Import GPG signing key
       id: gpg_import
       if: inputs.gpg_private_key != ''
